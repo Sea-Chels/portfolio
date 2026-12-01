@@ -28,10 +28,12 @@ export interface ToonScene {
   dispose(): void
 }
 
+/** three.js only renders through WebGL 2, so a WebGL 1 context doesn't count. */
 export function webglAvailable(): boolean {
   try {
-    const c = document.createElement('canvas')
-    return Boolean(c.getContext('webgl2') ?? c.getContext('webgl'))
+    const gl = document.createElement('canvas').getContext('webgl2')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return gl !== null
   } catch {
     return false
   }
@@ -41,8 +43,8 @@ export function webglAvailable(): boolean {
 export function createToonScene(container: HTMLElement, canvasAttrs: Record<string, string>, reducedMotion: () => boolean): ToonScene {
   const canvas = document.createElement('canvas')
   for (const [name, value] of Object.entries(canvasAttrs)) canvas.setAttribute(name, value)
-  container.prepend(canvas)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
+  container.prepend(canvas)
   const dpr = Math.min(window.devicePixelRatio, 2)
   renderer.setPixelRatio(dpr)
   renderer.shadowMap.enabled = true

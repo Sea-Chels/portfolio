@@ -24,7 +24,7 @@ export default function ToonDemo() {
   const sceneRef = useRef<ToonScene | null>(null)
   const reduced = useReducedMotion()
   const isReduced = useEffectEvent(() => reduced)
-  const [supported] = useState(webglAvailable)
+  const [supported, setSupported] = useState(webglAvailable)
   const [layers, setLayers] = useState<Layers>(ALL_LAYERS)
   const [lidOpen, setLidOpen] = useState(false)
   const [view, setView] = useState<ViewName>('overview')
@@ -33,7 +33,15 @@ export default function ToonDemo() {
   useEffect(() => {
     const frame = frameRef.current
     if (!supported || !frame) return
-    const scene = createToonScene(frame, CANVAS_ATTRS, isReduced)
+    let scene: ToonScene
+    try {
+      scene = createToonScene(frame, CANVAS_ATTRS, isReduced)
+    } catch (error) {
+      // The probe can pass and the real context still be refused, e.g. when the GPU process gives out between the two.
+      console.warn('Toon demo could not start WebGL', error)
+      setSupported(false)
+      return
+    }
     sceneRef.current = scene
     return () => {
       scene.dispose()
