@@ -70,7 +70,12 @@ export default function ToonDemo() {
   }
 
   if (!supported) {
-    return <p className="text-[var(--text-secondary)]">WebGL isn’t available in this browser, so the 3D demo can’t run here.</p>
+    return (
+      <div className="space-y-2 text-[var(--text-secondary)]">
+        <p>This browser isn’t providing WebGL right now, so the 3D demo can’t run.</p>
+        <p>Fully quitting and reopening the browser, or updating it, usually brings it back. If not, check that hardware acceleration is turned on in its settings.</p>
+      </div>
+    )
   }
 
   return (
